@@ -12,7 +12,7 @@ Renovierung und Bau → Alltag → Übergabe.
 
 | Lebensphase | Was die App leistet |
 |---|---|
-| Renovierung / Bau (Einstieg) | Wände vor dem Verputzen fotografieren, **Leitungen** einzeichnen, Bohrprüfung, **Anleitungen** ablegen, **Budget** mit **Kassenzettel**-Scan |
+| Renovierung / Bau (Einstieg) | Wände vor dem Verputzen fotografieren, **Leitungen** einzeichnen, Bohrprüfung, **Anleitungen** ablegen, Rechnungen und **Kassenzettel** fotografieren, **Kosten** pro Raum und Jahr im Blick |
 | Alltag | Wartungsplan, Geräte, Unterlagen und Garantien griffbereit |
 | Übergabe | Hausakte als Paket für Käufer, Mieter oder Erben |
 
@@ -37,6 +37,11 @@ renovieren. Die genaueren Gruppen sind **Hypothesen**, die Beta und Umfragen sch
 3. **Erfahrene Heimwerker** mit mehreren Projekten, die wissen wollen, was wo verbaut ist
 4. **Eigentümer vor dem Verkauf oder der Vermietung**, die Unterlagen zusammenstellen
    müssen
+
+Gründer-Wunsch, den die Spec noch nicht enthält: echte **Budgetplanung** und
+automatisches Auslesen von Kassenzetteln (Scan). Laut Spec kommt das Auslesen erst mit
+v1.2 („KI liest Dokumente“). Bis eine Gründer-Idee in `home-platform` das ändert,
+verspricht das Marketing es nicht.
 
 ## Was die App nicht ist
 

@@ -10,6 +10,9 @@ nur gut aussehen.
 
 - **Ohne Gesicht.** Nordbrise Labs tritt als Marke auf, nie unter dem echten Namen des
   Gründers und ohne Person vor der Kamera.
+  **Grenze:** Impressum, Store-Verkäuferangaben und Newsletter-Absender nennen den Namen
+  des Inhabers, rechtlich vorgeschrieben (§ 5 DDG, EU-Händlerangaben). Ein
+  Impressums-Service ersetzt nur die Anschrift (keine Rechtsberatung).
 - **Build in Public als Marke:** Wir zeigen offen, woran wir arbeiten, was wir gelernt
   haben und was nicht geklappt hat, mit Screenshots, Zahlen und Entscheidungen statt
   Selfies.

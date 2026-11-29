@@ -4,6 +4,7 @@ set -u
 cd "$(dirname "$0")/.."
 fail=0
 require() { if [ ! -f "$1" ] || ! grep -Eqi -- "$2" "$1"; then echo "FEHLT: $1: $3"; fail=1; fi; }
+require_cs() { if [ ! -f "$1" ] || ! grep -Eq -- "$2" "$1"; then echo "FEHLT: $1: $3"; fail=1; fi; }
 forbid()  { if [ -f "$1" ] && grep -Eqi -- "$2" "$1"; then echo "VERBOTEN: $1: $3"; fail=1; fi; }
 
 # --- README.md ---
@@ -15,8 +16,9 @@ require README.md "from:" "Übergabe-Label-Konvention"
 require brand/app.md "Lebenszyklus|Übergabe" "Lebenszyklus-Positionierung"
 require brand/app.md "Leitung" "Funktion Leitungen"
 require brand/app.md "Anleitung" "Funktion Anleitungen"
-require brand/app.md "Budget" "Funktion Budget"
-require brand/app.md "Kassenzettel" "Funktion Kassenzettel-Scan"
+require brand/app.md "Kosten" "Funktion Kosten"
+require brand/app.md "Kassenzettel" "Funktion Kassenzettel fotografieren"
+forbid  brand/app.md "Kassenzettel\\**-Scan|Budget planen|Budget mit" "Funktion jenseits der Spec"
 require brand/app.md "Zielgruppe" "Zielgruppe"
 require brand/app.md "Hypothese" "Zielgruppen als Hypothesen"
 require brand/app.md "Heimro" "Arbeitsname"
@@ -25,9 +27,11 @@ require brand/app.md "Heimro" "Arbeitsname"
 require brand/nordbrise-labs.md "nützliche Apps" "Selbstverständnis"
 require brand/nordbrise-labs.md "Build in Public" "Build in Public"
 require brand/nordbrise-labs.md "ohne Gesicht|gesichtslos" "gesichtslos"
+require brand/nordbrise-labs.md "Impressum.*Name|Name.*Impressum" "Grenze der Anonymität"
+require decisions/2026-11-29-marketing-grundregeln.md "Impressum.*Name|Name.*Impressum" "Grenze der Anonymität"
 
 # --- brand/tonalitaet.md ---
-require brand/tonalitaet.md "Du" "Ansprache"
+require_cs brand/tonalitaet.md "Du-Ansprache" "Ansprache per Du"
 require brand/tonalitaet.md "keine Werbesprache|nicht werblich" "nicht werblich"
 
 # --- product/app.md ---

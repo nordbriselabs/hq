@@ -2,7 +2,7 @@
 
 ## Grundsätze
 
-- **Du**-Ansprache, freundlich und auf Augenhöhe
+- Du-Ansprache, freundlich und auf Augenhöhe
 - **Hilfsbereit und konkret:** zuerst die Antwort, dann der Rest
 - **Nicht werblich:** keine Werbesprache, keine Superlative, keine falsche Dringlichkeit
 - **Ehrlich:** sagen, was die App kann und was nicht
