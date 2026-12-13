@@ -15,11 +15,14 @@
 |---|---|
 | „Fotografier die Wand, bevor der Putz drauf ist. Später siehst du genau, wo die Leitung verläuft.“ | „Die revolutionäre App, die dein Zuhause für immer verändert!!!“ |
 | „Wir bauen gerade eine App dafür und suchen Leute, die sie testen. Magst du?“ | „Jetzt downloaden, nur heute!“ |
-| „Das kann die App noch nicht. Es steht auf unserer Liste.“ | „Bald kommt alles, was du dir wünschst.“ |
-| „Kurz zur Einordnung: Wir sind Nordbrise Labs und bauen die App.“ | So tun, als wäre man ein zufälliger Nutzer |
+| „Das kann Heimro noch nicht. Es steht auf unserer Liste.“ | „Bald kommt alles, was du dir wünschst.“ |
+| „Kurz zur Einordnung: Wir sind Nordbrise Labs und bauen Heimro.“ | So tun, als wäre man ein zufälliger Nutzer |
+| „Heimro ist kostenlos, ohne Konto. Deine Daten bleiben auf deinem Gerät.“ | „Gratis – nur für kurze Zeit!“ |
 
-## In Communities
+## In Communities und auf GitHub
 
 - Zuerst wirklich helfen, ohne Hinweis auf die App
 - Die Regeln der Community gehen immer vor
 - Zugehörigkeit offen nennen, sobald die App erwähnt wird
+- In öffentlichen Issues nie um Fotos, Rechnungen, Adressen oder andere persönliche Daten
+  bitten; Persönliches gehört in eine Mail an hallo@nordbriselabs.de
