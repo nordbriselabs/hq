@@ -20,7 +20,7 @@ require README.md "tonalitaet\.md" "Verweis Tonalität"
 require README.md "grundsaetze\.md" "Verweis Grundsätze"
 require README.md "decisions/" "Verweis decisions/"
 require README.md "from:" "Übergabe-Label-Konvention"
-require README.md "hallo@nordbriselabs\.de" "Kontakt"
+require README.md "info@nordbriselabs\.de" "Kontakt"
 
 # --- tonalitaet.md ---
 require_cs tonalitaet.md "Du-Ansprache" "Ansprache per Du"
