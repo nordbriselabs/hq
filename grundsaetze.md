@@ -29,4 +29,4 @@
 
 - Keine personenbezogenen Daten, keine Zugangsdaten in Repos, Issues oder Commits.
 - In Issues nie nach Fotos, Rechnungen, Adressen oder anderen persönlichen Daten fragen;
-  Persönliches gehört in eine Mail an hallo@nordbriselabs.de.
+  Persönliches gehört in eine Mail an info@nordbriselabs.de.
