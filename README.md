@@ -13,9 +13,8 @@ Agents **lesen** hier. Ändern lässt sich `hq` nur per Pull Request, den der Gr
 
 | Repo | Zweck |
 |---|---|
-| `nordbriselabs/home-platform` | Apps rund ums Zuhause (heute: Wallory) und `home-core`; Quelle für Produktfakten und Termine |
-| `nordbriselabs/marketing` | Marketing-Agents: Strategie, Recherche, Inhalte, Berichte |
-| Support (später) | Kundenkommunikation und Support |
+| `nordbriselabs/heimro` | App rund ums Zuhause; Quelle für Produktfakten und Termine |
+
 
 ## Wie die Repos zusammenspielen
 
