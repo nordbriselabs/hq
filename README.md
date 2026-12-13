@@ -1,44 +1,41 @@
-# hq – gemeinsames Wissen von Nordbrise Labs
+# nordbriselabs
 
-> **In English:** This repository holds the brand, voice and cross-repository decisions of
-> Nordbrise Labs. The app itself lives in [`nordbriselabs/heimro`](https://github.com/nordbriselabs/heimro).
+> **In English:** nordbriselabs is a small, non-commercial lab that builds useful apps and tools
+> in public. This repository says what nordbriselabs is, where things live and how we write.
 
-Hier steht, was alle Repos von Nordbrise Labs gleich wissen müssen: Marke, Tonalität, eine
-Kurzfassung der Produktfakten und Entscheidungen, die mehr als ein Repo betreffen. Repos und
-ihre Agents **lesen** hier. Geändert wird `hq` nur per Pull Request, den der Gründer merged.
+**nordbriselabs** (ausgeschrieben Nordbrise Labs) ist ein kleines, nicht-kommerzielles Projekt:
+Wir bauen nützliche Apps und Werkzeuge für den Alltag und machen das offen. Die Projekte sind
+Open Source oder Source-available; welche Lizenz gilt, steht im jeweiligen Repo.
 
-Das Repo ist öffentlich. Hier stehen keine personenbezogenen Daten, keine Zugangsdaten und
-nichts, was nicht auch in einem Store-Eintrag stehen dürfte.
+Dieses Repo (`hq`) beantwortet nur: Was ist nordbriselabs, wo liegt was, wie treten wir auf
+und wie schreiben wir. Alles Projektspezifische steht im Projekt selbst.
 
-| Ordner | Inhalt |
+## Wo liegt was
+
+| Was | Wo |
 |---|---|
-| [`brand/`](brand/) | Marke Nordbrise Labs, Marke Heimro, Tonalität |
-| [`product/`](product/) | Kurzfassung der Produktfakten mit Verweis auf die Spec |
-| [`decisions/`](decisions/) | Entscheidungs-Logbuch: eine Datei pro Entscheidung, die mehr als ein Repo betrifft |
+| Homepage | [nordbriselabs.de](https://nordbriselabs.de) (Quellcode: `nordbriselabs/website`, privat) |
+| Corporate Identity (Logo, Farben, Schriften, Design-Tokens) | `nordbriselabs/corporate-identity` |
+| Tonalität | [`tonalitaet.md`](tonalitaet.md) |
+| Wie wir arbeiten | [`grundsaetze.md`](grundsaetze.md) |
+| Entscheidungen, die mehrere Repos betreffen | [`decisions/`](decisions/) |
+| Kontakt | hallo@nordbriselabs.de |
 
-## Repos
+## Projekte
 
-| Repo | Sichtbarkeit | Zweck |
+| Projekt | Was | Lizenz |
 |---|---|---|
-| [`nordbriselabs/heimro`](https://github.com/nordbriselabs/heimro) | öffentlich | Monorepo der Wohnen-Apps: die App Heimro und `home-core`; Quelle für Produktfakten, Termine und ADRs |
-| `nordbriselabs/hq` | öffentlich | dieses Repo |
-| `nordbriselabs/website` | privat | Website von Nordbrise Labs |
+| [Heimro](https://github.com/nordbriselabs/heimro) | Digitale Hausakte fürs Smartphone, offline und ohne Konto | PolyForm Noncommercial 1.0.0 (Source-available) |
 
-`home-platform` ist archiviert und durch `heimro` ersetzt. Verweise wie `#225` in älteren
-Dateien von `heimro` zeigen auf dieses private Archiv.
+Archiviert: `home-platform` (Vorgänger von `heimro`).
 
 ## Wie die Repos zusammenspielen
 
-1. **Wissen** steht hier. Kein Repo kopiert Markentexte, sondern verweist hierher.
-2. **Produktfakten und Termine** stehen in der Spec von `heimro`
-   ([`docs/specs/heimro/spec.md`](https://github.com/nordbriselabs/heimro/blob/main/docs/specs/heimro/spec.md)).
-   Bei Widerspruch gilt die Spec.
-3. **Entscheidungen innerhalb eines Repos** bleiben dort (in `heimro` als ADR unter
-   `docs/adr/`). Entscheidungen, die mehr als ein Repo betreffen, kommen als Datei nach
-   `decisions/` (Format: [`decisions/README.md`](decisions/README.md)).
-4. **Übergaben** zwischen Repos laufen als Issue im Ziel-Repo mit dem Label
-   `from:<quell-repo>`, zum Beispiel `from:hq` oder `from:website`. Ein solches Issue ist eine
-   Info. Produktwünsche an `heimro` eröffnet der Gründer selbst als Idee (Label `idea`).
+- Jedes Projekt entscheidet in seinem eigenen Repo (in `heimro` als ADR unter `docs/adr/`).
+  Nur was mehrere Repos betrifft, kommt nach [`decisions/`](decisions/).
+- Übergaben zwischen Repos laufen als Issue im Ziel-Repo mit dem Label `from:<quell-repo>`,
+  zum Beispiel `from:hq`.
+- Geändert wird `hq` nur per Pull Request, den der Gründer merged.
 
 ## Prüfen
 
