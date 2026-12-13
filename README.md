@@ -19,7 +19,7 @@ und wie schreiben wir. Alles Projektspezifische steht im Projekt selbst.
 | Tonalität | [`tonalitaet.md`](tonalitaet.md) |
 | Wie wir arbeiten | [`grundsaetze.md`](grundsaetze.md) |
 | Entscheidungen, die mehrere Repos betreffen | [`decisions/`](decisions/) |
-| Kontakt | hallo@nordbriselabs.de |
+| Kontakt | info@nordbriselabs.de |
 
 ## Projekte
 
