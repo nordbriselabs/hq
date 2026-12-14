@@ -8,8 +8,8 @@ require_cs() { if [ ! -f "$1" ] || ! grep -Eq -- "$2" "$1"; then echo "FEHLT: $1
 
 # --- Alle Dokumente: hq ist öffentlich, nur die öffentliche Kontaktadresse ist erlaubt ---
 while IFS= read -r f; do
-  if grep -Eoi -- "[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}" "$f" | grep -viq "^hallo@nordbriselabs\.de$"; then
-    echo "VERBOTEN: $f: Mail-Adresse außer hallo@nordbriselabs.de"; fail=1
+  if grep -Eoi -- "[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}" "$f" | grep -viq "^info@nordbriselabs\.de$"; then
+    echo "VERBOTEN: $f: Mail-Adresse außer info@nordbriselabs.de"; fail=1
   fi
 done < <(find . -path ./.git -prune -o -name '*.md' -print)
 
