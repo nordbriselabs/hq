@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projektstatus · nordbriselabs</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Aktueller Stand aller Projekte von nordbriselabs, live von GitHub.">
+<style>
+  :root {
+    --tiefsee: #0E2A47;
+    --brise: #138A86;
+    --gischt: #5FD3C9;
+    --schaum: #E8F4F3;
+    --nebel: #F3F6F8;
+    --grau: #4A5D6B;
+    --grau-dunkel: #9FB6C8;
+    --rot: #B3261E;
+    --rot-bg: #FBEAE9;
+    --gelb: #8A5A00;
+    --gelb-bg: #FFF4DC;
+    --linie: #DCE4EA;
+    --font: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); background: var(--nebel); color: var(--tiefsee); line-height: 1.45; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--gischt); outline-offset: 2px; }
+
+  header { background: var(--tiefsee); color: var(--schaum); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  .top { display: flex; align-items: center; gap: 14px; padding: 20px 0 16px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo svg { width: 34px; height: 34px; }
+  .wordmark { font-weight: 600; font-size: 20px; letter-spacing: -0.01em; }
+  .wordmark span { font-family: var(--mono); font-weight: 500; color: var(--gischt); }
+  .top h1 { font-size: 15px; font-weight: 500; font-family: var(--mono); color: var(--grau-dunkel); margin: 0; }
+  .top .spacer { flex: 1; }
+  .refresh { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--grau-dunkel); }
+  button { font: inherit; cursor: pointer; }
+  .btn { background: transparent; color: var(--schaum); border: 1px solid #2C4A6A; border-radius: 8px; padding: 6px 12px; font-family: var(--mono); font-size: 12px; }
+  .btn:hover { border-color: var(--gischt); }
+  .btn[disabled] { opacity: .6; cursor: default; }
+
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; padding: 4px 0 22px; }
+  .tile { background: #133556; border-radius: 10px; padding: 12px 14px; }
+  .tile .num { font-size: 28px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile .lbl { font-family: var(--mono); font-size: 11px; color: var(--grau-dunkel); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+  .tile.bad .num { color: #FF9C94; }
+
+  .notice { margin: 16px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--gelb-bg); color: var(--gelb); font-size: 14px; }
+  .notice[hidden] { display: none; }
+
+  main { padding: 20px 0 40px; }
+  h2 { font-size: 13px; font-family: var(--mono); font-weight: 500; color: var(--grau); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+
+  .card { background: #fff; border: 1px solid var(--linie); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .card.featured { border-top: 4px solid var(--brise); }
+  .card-head { display: flex; align-items: flex-start; gap: 10px; }
+  .card-head h3 { margin: 0; font-size: 19px; font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .card-head h3 a { text-decoration: none; }
+  .card-head h3 a:hover { text-decoration: underline; }
+  .desc { margin: 0; color: var(--grau); font-size: 14px; }
+  .meta { font-family: var(--mono); font-size: 12px; color: var(--grau); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+  .pill { font-family: var(--mono); font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .s-ok { background: var(--schaum); color: var(--brise); }
+  .s-fail { background: var(--rot-bg); color: var(--rot); }
+  .s-run { background: var(--gelb-bg); color: var(--gelb); }
+  .s-quiet, .s-none, .s-archived { background: var(--nebel); color: var(--grau); }
+
+  .last { background: var(--nebel); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .last .k { font-family: var(--mono); font-size: 11px; color: var(--grau); display: block; margin-bottom: 2px; }
+  .last .commit { overflow-wrap: anywhere; }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .checks a { text-decoration: none; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { border: 1px solid var(--linie); border-radius: 8px; padding: 6px 8px; text-decoration: none; display: block; min-width: 0; }
+  a.stat:hover { border-color: var(--brise); }
+  .stat .num { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .stat .lbl { font-family: var(--mono); font-size: 10.5px; color: var(--grau); text-transform: uppercase; letter-spacing: .03em; }
+
+  .ms { font-size: 13px; }
+  .ms .row { display: flex; justify-content: space-between; gap: 8px; }
+  .ms .row a { text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
+  .ms .row a:hover { text-decoration: underline; }
+  .ms .pct { font-family: var(--mono); font-size: 12px; color: var(--grau); white-space: nowrap; }
+  .bar { height: 6px; background: var(--nebel); border-radius: 3px; margin-top: 5px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--brise); }
+
+  .items { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie); }
+  .items li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--nebel); font-size: 13px; }
+  .items li:last-child { border-bottom: 0; }
+  .items .kind { font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px; background: var(--nebel); color: var(--grau); flex: none; }
+  .items .kind.pr { background: var(--schaum); color: var(--brise); }
+  .items .kind.draft { background: var(--nebel); color: var(--grau); }
+  .items a { text-decoration: none; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .items a:hover { text-decoration: underline; }
+  .items .when { font-family: var(--mono); font-size: 11px; color: var(--grau); white-space: nowrap; flex: none; }
+  .empty { font-size: 13px; color: var(--grau); margin: 0; }
+  .more { font-family: var(--mono); font-size: 12px; color: var(--brise); text-decoration: none; }
+  .more:hover { text-decoration: underline; }
+
+  details.archived summary { cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--grau); margin: 22px 0 10px; }
+  .placeholder { color: var(--grau); padding: 30px 0; text-align: center; }
+
+  footer { border-top: 1px solid var(--linie); padding: 18px 0 30px; font-size: 13px; color: var(--grau); }
+  footer p { margin: 4px 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <a class="logo" href="https://github.com/nordbriselabs" aria-label="nordbriselabs auf GitHub">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M24 28 L54 56 L24 84" fill="none" stroke="#E8F4F3" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 88 C68 76 78 76 86 86 C94 96 104 96 110 84" fill="none" stroke="#5FD3C9" stroke-width="13" stroke-linecap="round"/></svg>
+        <span class="wordmark">nordbrise<span>labs</span></span>
+      </a>
+      <h1>› ~/projektstatus</h1>
+      <div class="spacer"></div>
+      <div class="refresh">
+        <span id="stand" aria-live="polite">lädt …</span>
+        <button class="btn" id="reload" type="button">Aktualisieren</button>
+      </div>
+    </div>
+    <div class="summary" id="summary" aria-label="Überblick"></div>
+    <p class="notice" id="notice" role="status" hidden></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="content"><p class="placeholder">Lade Projekte von GitHub …</p></div>
+</main>
+
+<footer class="wrap">
+  <p>Die Daten kommen direkt aus deinem Browser von der öffentlichen GitHub-API. Kein Server, kein Tracking.</p>
+  <p>Die Seite aktualisiert sich alle 5 Minuten von selbst, solange sie offen ist. GitHub erlaubt ohne Anmeldung 60 Abfragen pro Stunde; unveränderte Daten zählen nicht mit.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var ORG = 'nordbriselabs';
+  // App-Projekte stehen oben. Alle anderen öffentlichen Repos folgen nach letzter Aktivität.
+  var FEATURED = ['heimro', 'open-clubmanager'];
+  var REFRESH_MS = 5 * 60 * 1000;
+  var QUIET_DAYS = 30;
+  var API = 'https://api.github.com';
+  var CACHE_KEY = 'nbl-status-cache-v1';
+
+  var cache = loadCache();
+  var rateLimited = null;
+  var lastLoad = 0;
+  var loading = false;
+
+  // ---------- Hilfsfunktionen ----------
+
+  function loadCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function saveCache() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) { /* Speicher voll oder gesperrt */ }
+  }
+
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v == null || v === false) return;
+        if (k === 'text') n.textContent = v;
+        else if (k === 'class') n.className = v;
+        else if (k === 'href') { if (safeUrl(v)) n.setAttribute('href', v); }
+        else n.setAttribute(k, v);
+      });
+    }
+    (children || []).forEach(function (c) {
+      if (c == null || c === false) return;
+      n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return n;
+  }
+
+  function safeUrl(u) { return typeof u === 'string' && /^https:\/\//.test(u); }
+
+  var rtf = new Intl.RelativeTimeFormat('de', { numeric: 'auto' });
+  function ago(iso) {
+    if (!iso) return '–';
+    var s = (new Date(iso).getTime() - Date.now()) / 1000;
+    var a = Math.abs(s);
+    if (a < 60) return 'gerade eben';
+    if (a < 3600) return rtf.format(Math.round(s / 60), 'minute');
+    if (a < 86400) return rtf.format(Math.round(s / 3600), 'hour');
+    if (a < 86400 * 30) return rtf.format(Math.round(s / 86400), 'day');
+    if (a < 86400 * 365) return rtf.format(Math.round(s / (86400 * 30)), 'month');
+    return rtf.format(Math.round(s / (86400 * 365)), 'year');
+  }
+  function clock(d) {
+    return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  }
+  function firstLine(s) { return (s || '').split('\n')[0]; }
+
+  // GET mit ETag: unveränderte Antworten (304) zählen nicht gegen das GitHub-Limit.
+  function gh(path) {
+    var url = API + path;
+    var hit = cache[url];
+    var headers = { 'Accept': 'application/vnd.github+json' };
+    if (hit && hit.etag) headers['If-None-Match'] = hit.etag;
+    return fetch(url, { headers: headers, cache: 'no-store' }).then(function (r) {
+      var remaining = r.headers.get('x-ratelimit-remaining');
+      var reset = r.headers.get('x-ratelimit-reset');
+      if (r.status === 304 && hit) return hit.data;
+      if ((r.status === 403 || r.status === 429) && remaining === '0') {
+        rateLimited = reset ? new Date(Number(reset) * 1000) : new Date(Date.now() + 3600e3);
+        if (hit) return hit.data;
+        throw new Error('rate');
+      }
+      if (r.status === 404) return null;
+      if (!r.ok) {
+        if (hit) return hit.data;
+        throw new Error('HTTP ' + r.status);
+      }
+      return r.json().then(function (data) {
+        cache[url] = { etag: r.headers.get('etag'), data: data };
+        return data;
+      });
+    }, function (err) {
+      if (hit) return hit.data;
+      throw err;
+    });
+  }
+
+  // ---------- Daten laden ----------
+
+  function fetchAll() {
+    return gh('/orgs/' + ORG + '/repos?per_page=100&type=public&sort=pushed').then(function (repos) {
+      repos = (repos || []).filter(function (r) { return !r.fork && r.name !== '.github'; });
+      var issuesP = gh('/search/issues?q=' + encodeURIComponent('org:' + ORG + ' is:open') + '&per_page=100&sort=updated&order=desc')
+        .catch(function () { return null; });
+      var perRepo = repos.map(function (repo) {
+        if (repo.archived) return Promise.resolve({ repo: repo });
+        var runsP = gh('/repos/' + ORG + '/' + repo.name + '/actions/runs?per_page=20&branch=' +
+          encodeURIComponent(repo.default_branch) + '&exclude_pull_requests=true').catch(function () { return null; });
+        var relP = gh('/repos/' + ORG + '/' + repo.name + '/releases?per_page=1').catch(function () { return null; });
+        return Promise.all([runsP, relP]).then(function (res) {
+          return { repo: repo, runs: res[0], releases: res[1] };
+        });
+      });
+      return Promise.all([issuesP, Promise.all(perRepo)]);
+    }).then(function (res) {
+      saveCache();
+      return { issues: res[0], projects: res[1] };
+    });
+  }
+
+  // ---------- Auswertung ----------
+
+  function ciState(runs) {
+    var list = runs && runs.workflow_runs;
+    if (!list || !list.length) return { state: 'none', runs: [], commit: null };
+    var sha = list[0].head_sha;
+    var seen = {};
+    var latest = list.filter(function (r) {
+      if (r.head_sha !== sha || seen[r.workflow_id]) return false;
+      seen[r.workflow_id] = true;
+      return true;
+    });
+    var state = 'ok';
+    latest.forEach(function (r) {
+      if (r.status !== 'completed') { if (state !== 'fail') state = 'run'; }
+      else if (['failure', 'timed_out', 'startup_failure', 'action_required'].indexOf(r.conclusion) >= 0) state = 'fail';
+    });
+    return { state: state, runs: latest, commit: list[0].head_commit, sha: sha };
+  }
+
+  function runLabel(r) {
+    if (r.status !== 'completed') return { cls: 's-run', text: 'läuft' };
+    switch (r.conclusion) {
+      case 'success': return { cls: 's-ok', text: 'ok' };
+      case 'skipped': case 'neutral': return { cls: 's-none', text: r.conclusion === 'skipped' ? 'übersprungen' : 'neutral' };
+      case 'cancelled': return { cls: 's-none', text: 'abgebrochen' };
+      default: return { cls: 's-fail', text: 'fehlgeschlagen' };
+    }
+  }
+
+  function overall(p, ci) {
+    if (p.repo.archived) return { cls: 's-archived', text: 'archiviert' };
+    if (ci.state === 'fail') return { cls: 's-fail', text: 'CI rot' };
+    if (ci.state === 'run') return { cls: 's-run', text: 'CI läuft' };
+    var days = (Date.now() - new Date(p.repo.pushed_at).getTime()) / 864e5;
+    if (days > QUIET_DAYS) return { cls: 's-quiet', text: 'ruhig' };
+    if (ci.state === 'none') return { cls: 's-none', text: 'aktiv' };
+    return { cls: 's-ok', text: 'alles grün' };
+  }
+
+  function groupIssues(search) {
+    var by = {};
+    ((search && search.items) || []).forEach(function (it) {
+      var name = (it.repository_url || '').split('/').pop();
+      (by[name] = by[name] || []).push(it);
+    });
+    return by;
+  }
+
+  function currentMilestone(items) {
+    var ms = {};
+    items.forEach(function (it) {
+      var m = it.milestone;
+      if (m && m.state === 'open') ms[m.number] = m;
+    });
+    var list = Object.keys(ms).map(function (k) { return ms[k]; });
+    list.sort(function (a, b) {
+      if (a.due_on && b.due_on) return a.due_on < b.due_on ? -1 : 1;
+      if (a.due_on) return -1;
+      if (b.due_on) return 1;
+      return a.number - b.number;
+    });
+    return list[0] || null;
+  }
+
+  // ---------- Darstellung ----------
+
+  function card(p, items, searchOk) {
+    var repo = p.repo;
+    var ci = ciState(p.runs);
+    var st = overall(p, ci);
+    var prs = items.filter(function (i) { return i.pull_request; });
+    var issues = items.filter(function (i) { return !i.pull_request; });
+    var rel = p.releases && p.releases[0];
+    var base = 'https://github.com/' + ORG + '/' + repo.name;
+
+    var meta = [el('span', { text: 'aktiv ' + ago(repo.pushed_at), title: new Date(repo.pushed_at).toLocaleString('de-DE') })];
+    if (repo.language) meta.push(el('span', { text: repo.language }));
+    if (repo.license && repo.license.spdx_id && repo.license.spdx_id !== 'NOASSERTION') meta.push(el('span', { text: repo.license.spdx_id }));
+    if (safeUrl(repo.homepage)) meta.push(el('a', { href: repo.homepage, text: repo.homepage.replace(/^https:\/\//, '').replace(/\/$/, '') }));
+
+    var children = [
+      el('div', { class: 'card-head' }, [
+        el('h3', null, [el('a', { href: repo.html_url, text: repo.name })]),
+        el('span', { class: 'pill ' + st.cls, text: st.text })
+      ]),
+      repo.description ? el('p', { class: 'desc', text: repo.description }) : null,
+      el('div', { class: 'meta' }, meta)
+    ];
+
+    if (repo.archived) return el('article', { class: 'card' }, children);
+
+    // Letzter Stand auf dem Hauptzweig
+    if (ci.commit) {
+      var checks = ci.runs.map(function (r) {
+        var l = runLabel(r);
+        return el('a', { href: r.html_url, title: (r.name || 'Workflow') + ': ' + l.text }, [
+          el('span', { class: 'pill ' + l.cls, text: (r.name || 'Workflow') })
+        ]);
+      });
+      children.push(el('div', { class: 'last' }, [
+        el('span', { class: 'k', text: 'Letzter Stand auf ' + repo.default_branch + ' · ' + ago(ci.commit.timestamp) }),
+        el('a', { class: 'commit', href: base + '/commit/' + ci.sha, text: firstLine(ci.commit.message) }),
+        el('div', { class: 'checks' }, checks)
+      ]));
+    }
+
+    // Zahlen
+    children.push(el('div', { class: 'stats' }, [
+      el('a', { class: 'stat', href: base + '/pulls' }, [
+        el('div', { class: 'num', text: searchOk ? String(prs.length) : '–' }),
+        el('div', { class: 'lbl', text: 'offene PRs' })
+      ]),
+      el('a', { class: 'stat', href: base + '/issues' }, [
+        el('div', { class: 'num', text: searchOk ? String(issues.length) : '–' }),
+        el('div', { class: 'lbl', text: 'offene Issues' })
+      ]),
+      el('a', { class: 'stat', href: rel ? rel.html_url : base + '/releases', title: rel ? 'veröffentlicht ' + ago(rel.published_at) : 'noch kein Release' }, [
+        el('div', { class: 'num', text: rel ? (rel.tag_name || rel.name) : '–' }),
+        el('div', { class: 'lbl', text: rel ? 'Release · ' + ago(rel.published_at) : 'kein Release' })
+      ])
+    ]));
+
+    // Meilenstein
+    var ms = currentMilestone(items);
+    if (ms) {
+      var total = ms.open_issues + ms.closed_issues;
+      var pct = total ? Math.round(ms.closed_issues / total * 100) : 0;
+      children.push(el('div', { class: 'ms' }, [
+        el('div', { class: 'row' }, [
+          el('a', { href: ms.html_url, text: 'Meilenstein: ' + ms.title }),
+          el('span', { class: 'pct', text: ms.closed_issues + ' / ' + total + ' erledigt' })
+        ]),
+        el('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': 'Fortschritt ' + ms.title }, [
+          (function () { var d = el('div'); d.style.width = pct + '%'; return d; })()
+        ])
+      ]));
+    }
+
+    // Neueste offene PRs und Issues
+    if (searchOk) {
+      var top = prs.concat(issues).sort(function (a, b) { return a.updated_at < b.updated_at ? 1 : -1; }).slice(0, 5);
+      if (top.length) {
+        children.push(el('ul', { class: 'items', 'aria-label': 'Zuletzt geändert' }, top.map(function (it) {
+          var isPr = !!it.pull_request;
+          var draft = isPr && it.draft;
+          return el('li', null, [
+            el('span', { class: 'kind' + (isPr ? (draft ? ' draft' : ' pr') : ''), text: isPr ? (draft ? 'Entwurf' : 'PR') : 'Issue' }),
+            el('a', { href: it.html_url, text: it.title + ' #' + it.number }),
+            el('span', { class: 'when', text: ago(it.updated_at) })
+          ]);
+        })));
+        if (items.length > top.length) {
+          children.push(el('a', { class: 'more', href: base + '/issues?q=is%3Aopen', text: 'alle ' + items.length + ' offenen ansehen ›' }));
+        }
+      } else {
+        children.push(el('p', { class: 'empty', text: 'Nichts offen.' }));
+      }
+    }
+
+    return el('article', { class: 'card' + (FEATURED.indexOf(repo.name) >= 0 ? ' featured' : '') }, children);
+  }
+
+  function tile(num, lbl, bad) {
+    return el('div', { class: 'tile' + (bad ? ' bad' : '') }, [
+      el('div', { class: 'num', text: String(num) }),
+      el('div', { class: 'lbl', text: lbl })
+    ]);
+  }
+
+  function render(data) {
+    var byRepo = groupIssues(data.issues);
+    var searchOk = !!(data.issues && data.issues.items);
+    var active = data.projects.filter(function (p) { return !p.repo.archived; });
+    var archived = data.projects.filter(function (p) { return p.repo.archived; });
+
+    active.sort(function (a, b) {
+      var fa = FEATURED.indexOf(a.repo.name), fb = FEATURED.indexOf(b.repo.name);
+      if (fa >= 0 || fb >= 0) return (fa < 0 ? 99 : fa) - (fb < 0 ? 99 : fb);
+      return a.repo.pushed_at < b.repo.pushed_at ? 1 : -1;
+    });
+    var apps = active.filter(function (p) { return FEATURED.indexOf(p.repo.name) >= 0; });
+    var rest = active.filter(function (p) { return FEATURED.indexOf(p.repo.name) < 0; });
+
+    var red = active.filter(function (p) { return ciState(p.runs).state === 'fail'; }).length;
+    var allItems = (data.issues && data.issues.items) || [];
+    var prCount = allItems.filter(function (i) { return i.pull_request; }).length;
+    var issueCount = allItems.length - prCount;
+    var week = active.filter(function (p) { return Date.now() - new Date(p.repo.pushed_at).getTime() < 7 * 864e5; }).length;
+
+    var summary = document.getElementById('summary');
+    summary.replaceChildren(
+      tile(active.length, 'Repos'),
+      tile(week, 'diese Woche aktiv'),
+      tile(red, 'CI rot', red > 0),
+      tile(searchOk ? prCount : '–', 'offene PRs'),
+      tile(searchOk ? issueCount : '–', 'offene Issues')
+    );
+
+    var content = document.getElementById('content');
+    var nodes = [];
+    if (apps.length) {
+      nodes.push(el('h2', { text: 'Apps' }));
+      nodes.push(el('div', { class: 'grid' }, apps.map(function (p) { return card(p, byRepo[p.repo.name] || [], searchOk); })));
+    }
+    if (rest.length) {
+      nodes.push(el('h2', { text: apps.length ? 'Weitere Repos' : 'Repos' }));
+      nodes.push(el('div', { class: 'grid' }, rest.map(function (p) { return card(p, byRepo[p.repo.name] || [], searchOk); })));
+    }
+    if (archived.length) {
+      nodes.push(el('details', { class: 'archived' }, [
+        el('summary', { text: 'Archiviert (' + archived.length + ')' }),
+        el('div', { class: 'grid' }, archived.map(function (p) { return card(p, [], false); }))
+      ]));
+    }
+    if (!nodes.length) nodes.push(el('p', { class: 'placeholder', text: 'Keine öffentlichen Repos gefunden.' }));
+    content.replaceChildren.apply(content, nodes);
+  }
+
+  function setNotice(text) {
+    var n = document.getElementById('notice');
+    n.textContent = text || '';
+    n.hidden = !text;
+  }
+
+  function load() {
+    if (loading) return;
+    loading = true;
+    rateLimited = null;
+    var btn = document.getElementById('reload');
+    var stand = document.getElementById('stand');
+    btn.disabled = true;
+    stand.textContent = 'lädt …';
+    fetchAll().then(function (data) {
+      render(data);
+      lastLoad = Date.now();
+      stand.textContent = 'Stand ' + clock(new Date());
+      setNotice(rateLimited
+        ? 'GitHub-Limit für diese Stunde erreicht. Du siehst teils ältere Daten. Neuer Versuch ab ' + clock(rateLimited) + ' Uhr.'
+        : '');
+    }).catch(function (err) {
+      stand.textContent = 'nicht geladen';
+      if (err && err.message === 'rate') {
+        setNotice('GitHub-Limit für diese Stunde erreicht. Neuer Versuch ab ' + clock(rateLimited) + ' Uhr.');
+      } else {
+        setNotice('GitHub ist gerade nicht erreichbar. Die Seite versucht es in 5 Minuten noch einmal.');
+      }
+      if (!document.querySelector('.card')) {
+        document.getElementById('content').replaceChildren(el('p', { class: 'placeholder', text: 'Keine Daten.' }));
+      }
+    }).then(function () {
+      loading = false;
+      btn.disabled = false;
+    });
+  }
+
+  document.getElementById('reload').addEventListener('click', load);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - lastLoad > 2 * 60 * 1000) load();
+  });
+  setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
+  load();
+})();
+</script>
+</body>
+</html>
