@@ -238,18 +238,33 @@
 
   // ---------- Daten laden ----------
 
+  // Alle offenen Issues und PRs der Organisation, in Seiten zu 100 (höchstens 5 Seiten).
+  function fetchOpenItems() {
+    var q = '/search/issues?q=' + encodeURIComponent('org:' + ORG + ' is:open') + '&per_page=100&sort=updated&order=desc&page=';
+    var items = [];
+    function next(page) {
+      return gh(q + page).then(function (res) {
+        if (!res || !res.items) throw new Error('search');
+        items = items.concat(res.items);
+        if (items.length < res.total_count && res.items.length === 100 && page < 5) return next(page + 1);
+        return { items: items, total_count: res.total_count };
+      });
+    }
+    return next(1);
+  }
+
   function fetchAll() {
     return gh('/orgs/' + ORG + '/repos?per_page=100&type=public&sort=pushed').then(function (repos) {
       repos = (repos || []).filter(function (r) { return !r.fork && r.name !== '.github'; });
-      var issuesP = gh('/search/issues?q=' + encodeURIComponent('org:' + ORG + ' is:open') + '&per_page=100&sort=updated&order=desc')
-        .catch(function () { return null; });
+      var issuesP = fetchOpenItems().catch(function () { return null; });
       var perRepo = repos.map(function (repo) {
         if (repo.archived) return Promise.resolve({ repo: repo });
         var runsP = gh('/repos/' + ORG + '/' + repo.name + '/actions/runs?per_page=20&branch=' +
           encodeURIComponent(repo.default_branch) + '&exclude_pull_requests=true').catch(function () { return null; });
-        var relP = gh('/repos/' + ORG + '/' + repo.name + '/releases?per_page=1').catch(function () { return null; });
-        return Promise.all([runsP, relP]).then(function (res) {
-          return { repo: repo, runs: res[0], releases: res[1] };
+        var relP = gh('/repos/' + ORG + '/' + repo.name + '/releases?per_page=10').catch(function () { return null; });
+        var comP = gh('/repos/' + ORG + '/' + repo.name + '/commits?per_page=1&sha=' + encodeURIComponent(repo.default_branch)).catch(function () { return null; });
+        return Promise.all([runsP, relP, comP]).then(function (res) {
+          return { repo: repo, runs: res[0], releases: res[1], commit: res[2] && res[2][0] };
         });
       });
       return Promise.all([issuesP, Promise.all(perRepo)]);
@@ -261,9 +276,28 @@
 
   // ---------- Auswertung ----------
 
+  // Als CI zählen Läufe nach einem Push (und Pages-Deploys). Geplante oder durch Issues
+  // ausgelöste Läufe sagen nichts über den Code-Stand aus.
+  function isCiRun(r) {
+    if (['push', 'workflow_dispatch', 'merge_group'].indexOf(r.event) >= 0) return true;
+    return r.event === 'dynamic' && /pages build/i.test(r.name || '');
+  }
+  function isDependabotRun(r) {
+    return r.event === 'dynamic' && !/pages build/i.test(r.name || '');
+  }
+
+  // Letzter Dependabot-Lauf, falls er in den letzten 14 Tagen fehlgeschlagen ist.
+  function dependabotFailure(runs) {
+    var list = ((runs && runs.workflow_runs) || []).filter(isDependabotRun);
+    var r = list[0];
+    if (!r || r.status !== 'completed' || r.conclusion !== 'failure') return null;
+    if (Date.now() - new Date(r.created_at).getTime() > 14 * 864e5) return null;
+    return r;
+  }
+
   function ciState(runs) {
-    var list = runs && runs.workflow_runs;
-    if (!list || !list.length) return { state: 'none', runs: [], commit: null };
+    var list = ((runs && runs.workflow_runs) || []).filter(isCiRun);
+    if (!list.length) return { state: 'none', runs: [] };
     var sha = list[0].head_sha;
     var seen = {};
     var latest = list.filter(function (r) {
@@ -276,7 +310,7 @@
       if (r.status !== 'completed') { if (state !== 'fail') state = 'run'; }
       else if (['failure', 'timed_out', 'startup_failure', 'action_required'].indexOf(r.conclusion) >= 0) state = 'fail';
     });
-    return { state: state, runs: latest, commit: list[0].head_commit, sha: sha };
+    return { state: state, runs: latest, sha: sha };
   }
 
   function runLabel(r) {
@@ -332,7 +366,7 @@
     var st = overall(p, ci);
     var prs = items.filter(function (i) { return i.pull_request; });
     var issues = items.filter(function (i) { return !i.pull_request; });
-    var rel = p.releases && p.releases[0];
+    var rel = (p.releases || []).filter(function (r) { return !r.draft && r.published_at; })[0];
     var base = 'https://github.com/' + ORG + '/' + repo.name;
 
     var meta = [el('span', { text: 'aktiv ' + ago(repo.pushed_at), title: new Date(repo.pushed_at).toLocaleString('de-DE') })];
@@ -352,17 +386,25 @@
     if (repo.archived) return el('article', { class: 'card' }, children);
 
     // Letzter Stand auf dem Hauptzweig
-    if (ci.commit) {
+    var c = p.commit;
+    var dep = dependabotFailure(p.runs);
+    if (c || ci.runs.length || dep) {
       var checks = ci.runs.map(function (r) {
         var l = runLabel(r);
-        return el('a', { href: r.html_url, title: (r.name || 'Workflow') + ': ' + l.text }, [
-          el('span', { class: 'pill ' + l.cls, text: (r.name || 'Workflow') })
+        var old = c && r.head_sha !== c.sha;
+        return el('a', { href: r.html_url, title: (r.name || 'Workflow') + ': ' + l.text + (old ? ' (älterer Commit)' : '') }, [
+          el('span', { class: 'pill ' + l.cls, text: (r.name || 'Workflow') + (old ? ' · älter' : '') })
         ]);
       });
+      if (dep) {
+        checks.push(el('a', { href: dep.html_url, title: dep.name }, [
+          el('span', { class: 'pill s-run', text: 'Dependabot-Update fehlgeschlagen' })
+        ]));
+      }
       children.push(el('div', { class: 'last' }, [
-        el('span', { class: 'k', text: 'Letzter Stand auf ' + repo.default_branch + ' · ' + ago(ci.commit.timestamp) }),
-        el('a', { class: 'commit', href: base + '/commit/' + ci.sha, text: firstLine(ci.commit.message) }),
-        el('div', { class: 'checks' }, checks)
+        el('span', { class: 'k', text: 'Letzter Stand auf ' + repo.default_branch + (c ? ' · ' + ago(c.commit.committer && c.commit.committer.date) : '') }),
+        c ? el('a', { class: 'commit', href: c.html_url, text: firstLine(c.commit.message) }) : null,
+        checks.length ? el('div', { class: 'checks' }, checks) : el('span', { class: 'k', text: 'Keine CI-Läufe auf diesem Zweig.' })
       ]));
     }
 
