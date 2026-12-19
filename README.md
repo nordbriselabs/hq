@@ -19,6 +19,7 @@ und wie schreiben wir. Alles Projektspezifische steht im Projekt selbst.
 | Tonalität | [`tonalitaet.md`](tonalitaet.md) |
 | Wie wir arbeiten | [`grundsaetze.md`](grundsaetze.md) |
 | Entscheidungen, die mehrere Repos betreffen | [`decisions/`](decisions/) |
+| Projektstatus, live von GitHub | [`status/`](status/), veröffentlicht über GitHub Pages |
 | Kontakt | info@nordbriselabs.de |
 
 ## Projekte
